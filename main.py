@@ -44,7 +44,6 @@ games of trivial arithmetic, far inside the 2 s cap).
 import json
 import math
 import os
-import statistics
 import sys
 
 ELIGIBLE_VISITS = 25000
@@ -65,14 +64,24 @@ GROWTH_CAP = {1: 0.00, 2: 0.05, 3: 0.08, 4: 0.10, 5: 0.15, 6: 0.15,
               7: 0.18, 8: 0.20}
 
 
+def median(values):
+    """Middle value of a sorted copy (mean of the two middles if even)."""
+    ordered = sorted(values)
+    n = len(ordered)
+    mid = n // 2
+    if n % 2:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / 2.0
+
+
 def winsorize(days):
     """Cap each day at 3x the median so one spike day cannot fake a trend."""
     nonzero = [x for x in days if x > 0]
     if not nonzero:
         return list(days)
-    med = statistics.median(days)
+    med = median(days)
     if med <= 0:
-        med = statistics.median(nonzero)
+        med = median(nonzero)
     cap = 3.0 * med
     return [x if x <= cap else cap for x in days]
 
@@ -102,7 +111,8 @@ def staying_power(favorites, visits, session_min):
 
 def score_game(game):
     """Projected total visits / 100,000 for one eligible game."""
-    days = [float(x) for x in game.get("daily_visits") or []]
+    raw = game.get("daily_visits") or []
+    days = [max(0.0, float(x)) for x in raw]
     visits = game.get("visits") or 0
     if not days:
         return 0.0
