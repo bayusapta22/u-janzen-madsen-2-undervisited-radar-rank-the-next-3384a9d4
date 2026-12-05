@@ -65,7 +65,11 @@ GROWTH_CAP = {1: 0.00, 2: 0.05, 3: 0.08, 4: 0.10, 5: 0.15, 6: 0.15,
 
 
 def median(values):
-    """Middle value of a sorted copy (mean of the two middles if even)."""
+    """Middle value of a sorted copy (mean of the two middles if even).
+
+    Hand-rolled instead of statistics.median: same values, one fewer
+    import, and no surprise from statistics' handling of odd inputs.
+    """
     ordered = sorted(values)
     n = len(ordered)
     mid = n // 2
